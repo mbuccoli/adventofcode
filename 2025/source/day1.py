@@ -52,7 +52,19 @@ class QuizDay1:
         self.sp = starting_point
         self.nod = number_of_dials
 
-    def parse_sequence(self, text):
+    def parse_sequence(self, text: str | Path)->list[int]:
+        """From text or file to list of numbers (L is negative)
+
+        Parameters
+        ----------
+        text : str | Path
+            text or filepath
+
+        Returns
+        -------
+        list[int]
+            list of numbers to dial
+        """
         if isinstance(text, Path) or (isinstance(text, str) and not "\n" in text):
             with open(text, "r") as fp:
                 out_text = fp.read()
@@ -65,7 +77,19 @@ class QuizDay1:
             seq.append( signs[line[0]]*int(line[1:]))
         return seq
 
-    def get_sequence(self, input_sequence):
+    def get_sequence(self, input_sequence: list[int])-> list[int]:
+        """From instructions to sequence of dialed
+
+        Parameters
+        ----------
+        input_sequence : list[int]
+            list of instructions
+
+        Returns
+        -------
+        list[int]
+            list of dialed numbers
+        """
         output_sequence=[ ]
         mp = self.sp # mid_point
         for el_in in input_sequence:
@@ -73,7 +97,21 @@ class QuizDay1:
             output_sequence.append(mp)
         return  output_sequence
 
-    def test1(self, sequence, equal_val=0):
+    def test1(self, sequence: list[int] | str | Path, equal_val:int=0)->int:
+        """Solve quiz1
+
+        Parameters
+        ----------
+        sequence : list[int] | str | Path
+            list of instructions or string of text or path iwth content
+        equal_val : int, optional
+            values equal to which need to be counted, by default 0
+
+        Returns
+        -------
+        int
+            solution of the problem
+        """
         if isinstance(sequence, (str, Path)):
             sequence = self.get_sequence(self.parse_sequence(sequence))
         num_0=0
@@ -82,12 +120,29 @@ class QuizDay1:
                 num_0 +=1
         return num_0
 
-    def get_sequence_2(self, input_sequence):
+    def get_sequence_2(self, input_sequence: list[int])-> list[int, int]:
+        """get sequence for quiz 2, including number of round 
+
+        Parameters
+        ----------
+        input_sequence : list[int]
+            list of instructions
+
+        Returns
+        -------
+        list[int, int]
+            list of final gear and number of turns
+        """
         output_sequence=[ ]
         mp = self.sp # mid_point
         for el_in in input_sequence:
+             
             n0 = (mp + el_in) // self.nod    
-            ()      
+            if el_in <0 and (mp+el_in)%self.nod==0:
+                n0-=1
+            elif el_in < 0 and mp ==0:
+                n0+=1
+
             mp = (mp + el_in) % self.nod
             
             output_sequence.append((mp, abs(n0)))
@@ -95,16 +150,29 @@ class QuizDay1:
 
 
 
-    def test2(self, sequence, equal_val=0):
+    def test2(self, sequence:list[tuple[int]] | str | Path, equal_val=0):
         if isinstance(sequence, (str, Path)):
             sequence = self.get_sequence_2(self.parse_sequence(sequence))
         num_0=0
         for el_out, n0_el in sequence:
             num_0 += n0_el
-            if n0_el == 0: # if not passed through 0, count if it has valued 0
-                num_0 += (el_out == equal_val)
+
         return num_0
-    
+    def dummytest2(self, sequence:list[tuple[int]] | str | Path, equal_val=0):
+        if isinstance(sequence, (str, Path)):
+            instr_sequence = self.parse_sequence(sequence)
+        else:
+            instr_sequence = sequence
+        mp = self.sp
+        n0=0
+        for instr in instr_sequence:
+            sign = instr / abs(instr)
+            mod = abs(instr)
+            for _ in range(mod):
+                mp = (mp+sign)%self.nod
+                n0 += (mp==0)
+        return n0
+
 
 # %%
 
@@ -152,8 +220,16 @@ In this example, the dial points at 0 three times at the end of a rotation, plus
 instr_seq=q1.parse_sequence(test_input)
 out_seq_2= q1.get_sequence_2(instr_seq)
 out_value = q1.test2(out_seq_2)
+dummy_out_value= q1.dummytest2(instr_seq)
 #out_value = q1.test2(test_input)
 test_output("Quiz2 - test combined", out_value, 6)
+test_output("Quiz2 - test dummy", dummy_out_value, 6)
+instr_seq=q1.parse_sequence(data_dir/"d1q1.txt")
+out_seq_2= q1.get_sequence_2(instr_seq)
+
 real_out_value = q1.test2(data_dir/"d1q1.txt")
-test_output("Quiz2 ", real_out_value, 0)
+real_dummy_value = q1.dummytest2(data_dir/"d1q1.txt")
+
+test_output("Quiz2 dummy", real_dummy_value, 5872)
+test_output("Quiz2 ", real_out_value, 5872)
 # %%

@@ -1,5 +1,5 @@
 from pathlib import Path
-
+from typing import Callable
 def test_output(prestring: str, out, expected_out):    
     assert out == expected_out, f"❌ {prestring} does not work 😭. {out=}, {expected_out=}"
     print(f"🌲 {prestring} works! 🎅")
@@ -26,11 +26,17 @@ def check_text_path(text: str|Path, must_contain:str="\n")-> str:
         out_text = text
     return out_text
 
-def parse_map_to_int(text:str, str_to_int={}):
+def parse_map_to_int(text:str, str_to_int: dict | Callable={}):
+    
     mat=[]
-    for line in text.split("\n"):
-        row=[str_to_int[elem] for elem in line]
-        mat.append(row)
+    if isinstance(str_to_int,dict):
+        for line in text.split("\n"):        
+            row=[str_to_int[elem] for elem in line]
+            mat.append(row)
+    else:
+        for line in text.split("\n"):            
+            row=[str_to_int(elem) for elem in line]
+            mat.append(row)
     return mat
 
         

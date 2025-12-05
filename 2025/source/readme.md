@@ -9,3 +9,6 @@ Another day another brute force. Je ne regret rien
 
 ## Day4
 This was easy, but I had to use numpy
+
+## Day 5
+I was not thinking that two ranges may overlap if they are one within the other. Good to know.

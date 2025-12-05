@@ -25,4 +25,14 @@ def check_text_path(text: str|Path, must_contain:str="\n")-> str:
     else:
         out_text = text
     return out_text
+
+def parse_map_to_int(text:str, str_to_int={}):
+    mat=[]
+    for line in text.split("\n"):
+        row=[str_to_int[elem] for elem in line]
+        mat.append(row)
+    return mat
+
+        
+
 data_dir = Path(__file__).parent.parent / "data" 
